@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Hub - HR Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: #e0f7fa;
+            --foreground: #4b5563;
+            --card: #ffffff;
+            --card-foreground: #4b5563;
+            --primary: #2563eb;
+            --primary-foreground: #ffffff;
+            --secondary: #dc2626;
+            --secondary-foreground: #ffffff;
+            --muted: #b0bec5;
+            --muted-foreground: #4b5563;
+            --accent: #dc2626;
+            --accent-foreground: #ffffff;
+            --border: #b0bec5;
+            --ring: #2563eb;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* 3D Animations and Effects */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(37, 99, 235, 0.6); }
+        }
+
+        @keyframes slide-in-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scale-in {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes morphing-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.7; }
+            33% { transform: translateY(-20px) rotate(120deg); opacity: 1; }
+            66% { transform: translateY(-10px) rotate(240deg); opacity: 0.8; }
+        }
+
+        @keyframes holographic-shine {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes magnetic-hover {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(37, 99, 235, 0.4); }
+        }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.05) rotate(2deg); }
+            70% { transform: scale(0.9) rotate(-1deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes data-stream {
+            0% { transform: translateX(-100%); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+        .animate-slide-in-up { animation: slide-in-up 0.6s ease-out; }
+        .animate-scale-in { animation: scale-in 0.4s ease-out; }
+        .animate-bounce-in { animation: bounce-in 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+
+        .animate-morphing-gradient {
+            background: linear-gradient(-45deg, #2563eb, #dc2626, #b0bec5, #e0f7fa);
+            background-size: 400% 400%;
+            animation: morphing-gradient 8s ease infinite;
+        }
+
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .card-3d:hover {
+            transform: rotateX(5deg) rotateY(5deg) translateZ(10px);
+        }
+
+        .card-holographic {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .card-holographic::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .card-holographic:hover::before {
+            left: 100%;
+        }
+
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .floating-particles::before,
+        .floating-particles::after {
+            content: "";
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(37, 99, 235, 0.6);
+            border-radius: 50%;
+            animation: particle-float 6s ease-in-out infinite;
+        }
+
+        .floating-particles::before {
+            top: 20%;
+            left: 20%;
+            animation-delay: -2s;
+        }
+
+        .floating-particles::after {
+            top: 60%;
+            right: 30%;
+            animation-delay: -4s;
+        }
+
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 5px rgba(37, 99, 235, 0.5), 0 0 10px rgba(37, 99, 235, 0.4), 
+                        0 0 15px rgba(37, 99, 235, 0.3), 0 0 20px rgba(37, 99, 235, 0.2);
+        }
+
+        .progress-animated {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-animated::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 30%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: data-stream 2s linear infinite;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #2563eb, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .interactive-shadow {
+            transition: all 0.3s ease;
+        }
+
+        .interactive-shadow:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .magnetic-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .magnetic-hover:hover {
+            animation: magnetic-hover 0.3s ease-out forwards;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            background-color: var(--card);
+            color: var(--card-foreground);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .badge-info {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background-color: var(--muted);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 9999px;
+            transition: width 1s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="card-holographic animate-slide-in-up sticky top-0 z-50 backdrop-blur-md">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-red-500 rounded-xl animate-float flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">👥</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gradient">People Hub</h1>
+                        <p class="text-sm text-gray-600">Find awesome people for your team</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn-primary magnetic-hover neon-glow">Add Someone Cool</button>
+                    <div class="w-8 h-8 bg-gray-300 rounded-full animate-pulse-glow"></div>
+                </div>
+            </div>
+        </div>
+        <div class="floating-particles"></div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 space-y-8">
+        <!-- Stats Cards -->
+        <section class="animate-slide-in-up" style="animation-delay: 0.1s;">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Total People -->
+                <div class="card card-3d card-holographic magnetic-hover animate-bounce-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">People on Board</p>
+                            <p class="text-3xl font-bold text-gradient">247</p>
+                            <p class="text-xs text-green-600 flex items-center mt-1">
+                                <span class="mr-1">↗️</span> +12% this month
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center animate-float">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="progress-bar progress-animated">
+                            <div class="progress-fill" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="floating-particles"></div>
+                </div>
+
+                <!-- Active Openings -->
+                <div class="card card-3d card-holographic magnetic-hover animate-bounce-in" style="animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Open Spots</p>
+                            <p class="text-3xl font-bold text-gradient">23</p>
+                            <p class="text-xs text-blue-600 flex items-center mt-1">
+                                <span class="mr-1">📈</span> 5 new this week
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center animate-float" style="animation-delay: -2s;">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="progress-bar progress-animated">
+                            <div class="progress-fill" style="width: 65%;"></div>
+                        </div>
+                    </div>
+                    <div class="floating-particles"></div>
+                </div>
+
+                <!-- Applications -->
+                <div class="card card-3d card-holographic magnetic-hover animate-bounce-in" style="animation-delay: 0.2s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">People Interested</p>
+                            <p class="text-3xl font-bold text-gradient">1,429</p>
+                            <p class="text-xs text-green-600 flex items-center mt-1">
+                                <span class="mr-1">🚀</span> +28% this month
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center animate-float" style="animation-delay: -4s;">
+                            <span class="text-2xl">📝</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="progress-bar progress-animated">
+                            <div class="progress-fill" style="width: 92%;"></div>
+                        </div>
+                    </div>
+                    <div class="floating-particles"></div>
+                </div>
+
+                <!-- Interviews -->
+                <div class="card card-3d card-holographic magnetic-hover animate-bounce-in" style="animation-delay: 0.3s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Chats Scheduled</p>
+                            <p class="text-3xl font-bold text-gradient">89</p>
+                            <p class="text-xs text-orange-600 flex items-center mt-1">
+                                <span class="mr-1">⏰</span> 12 this week
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center animate-float" style="animation-delay: -6s;">
+                            <span class="text-2xl">💬</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="progress-bar progress-animated">
+                            <div class="progress-fill" style="width: 78%;"></div>
+                        </div>
+                    </div>
+                    <div class="floating-particles"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts and Quick Actions -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-slide-in-up" style="animation-delay: 0.2s;">
+            <!-- Recruitment Chart -->
+            <div class="lg:col-span-2">
+                <div class="card card-holographic neon-glow animate-scale-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gradient">How We're Doing</h3>
+                        <div class="flex space-x-2">
+                            <button class="btn-primary text-xs">This Month</button>
+                            <button class="text-xs px-3 py-1 text-gray-600 hover:text-blue-600">Last Month</button>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <canvas id="recruitmentChart" width="400" height="200"></canvas>
+                        <div class="floating-particles"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card card-holographic animate-scale-in" style="animation-delay: 0.1s;">
+                <h3 class="text-lg font-semibold mb-4 text-gradient">Quick Stuff</h3>
+                <div class="space-y-3">
+                    <button class="w-full btn-primary magnetic-hover interactive-shadow flex items-center justify-center space-x-2">
+                        <span>📝</span>
+                        <span>Post New Job</span>
+                    </button>
+                    <button class="w-full btn-secondary magnetic-hover interactive-shadow flex items-center justify-center space-x-2">
+                        <span>👀</span>
+                        <span>Review Applications</span>
+                    </button>
+                    <button class="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-lg magnetic-hover interactive-shadow flex items-center justify-center space-x-2">
+                        <span>📊</span>
+                        <span>Check Reports</span>
+                    </button>
+                    <button class="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-lg magnetic-hover interactive-shadow flex items-center justify-center space-x-2">
+                        <span>💬</span>
+                        <span>Drop a Line</span>
+                    </button>
+                </div>
+                <div class="floating-particles"></div>
+            </div>
+        </section>
+
+        <!-- Candidate Table and Activity Feed -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-8 animate-slide-in-up" style="animation-delay: 0.4s;">
+            <!-- Candidate Table -->
+            <div class="xl:col-span-2">
+                <div class="card card-holographic neon-glow animate-scale-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gradient">Cool People We're Talking To</h3>
+                        <button class="btn-primary text-xs magnetic-hover">See Everyone</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Person</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Role</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Status</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-600">Next Step</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50 interactive-shadow">
+                                    <td class="py-3 px-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center animate-pulse-glow">
+                                                <span class="text-white text-xs font-bold">AS</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">Alex Smith</p>
+                                                <p class="text-sm text-gray-600">alex@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">Frontend Dev</td>
+                                    <td class="py-3 px-4">
+                                        <span class="badge badge-success">Looking Good</span>
+                                    </td>
+                                    <td class="py-3 px-4">Coffee Chat</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50 interactive-shadow">
+                                    <td class="py-3 px-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center animate-pulse-glow" style="animation-delay: -1s;">
+                                                <span class="text-white text-xs font-bold">MJ</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">Maria Johnson</p>
+                                                <p class="text-sm text-gray-600">maria@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">UX Designer</td>
+                                    <td class="py-3 px-4">
+                                        <span class="badge badge-warning">Thinking</span>
+                                    </td>
+                                    <td class="py-3 px-4">Portfolio Review</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50 interactive-shadow">
+                                    <td class="py-3 px-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center animate-pulse-glow" style="animation-delay: -2s;">
+                                                <span class="text-white text-xs font-bold">DW</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">David Wilson</p>
+                                                <p class="text-sm text-gray-600">david@email.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">Backend Dev</td>
+                                    <td class="py-3 px-4">
+                                        <span class="badge badge-info">Just Applied</span>
+                                    </td>
+                                    <td class="py-3 px-4">First Chat</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="floating-particles"></div>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="card card-holographic animate-scale-in" style="animation-delay: 0.2s;">
+                <h3 class="text-lg font-semibold mb-4 text-gradient">What's Happening</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3 interactive-shadow p-2 rounded-lg hover:bg-gray-50">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mt-2 animate-pulse-glow"></div>
+                        <div>
+                            <p class="text-sm font-medium">Someone cool applied</p>
+                            <p class="text-xs text-gray-600">Sarah Chen for Frontend Developer</p>
+                            <p class="text-xs text-gray-500">2 minutes ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 interactive-shadow p-2 rounded-lg hover:bg-gray-50">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 animate-pulse-glow" style="animation-delay: -1s;"></div>
+                        <div>
+                            <p class="text-sm font-medium">Coffee chat set up</p>
+                            <p class="text-xs text-gray-600">With Alex Smith tomorrow at 2 PM</p>
+                            <p class="text-xs text-gray-500">15 minutes ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 interactive-shadow p-2 rounded-lg hover:bg-gray-50">
+                        <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 animate-pulse-glow" style="animation-delay: -2s;"></div>
+                        <div>
+                            <p class="text-sm font-medium">New job posted</p>
+                            <p class="text-xs text-gray-600">Senior Backend Developer position</p>
+                            <p class="text-xs text-gray-500">1 hour ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 interactive-shadow p-2 rounded-lg hover:bg-gray-50">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full mt-2 animate-pulse-glow" style="animation-delay: -3s;"></div>
+                        <div>
+                            <p class="text-sm font-medium">Team feedback received</p>
+                            <p class="text-xs text-gray-600">For Maria Johnson's design portfolio</p>
+                            <p class="text-xs text-gray-500">3 hours ago</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-particles"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Initialize Chart.js
+        const ctx = document.getElementById('recruitmentChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'People Hired',
+                    data: [12, 19, 8, 15, 22, 18],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Applications',
+                    data: [65, 89, 45, 78, 95, 82],
+                    borderColor: '#dc2626',
+                    backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                elements: {
+                    point: {
+                        radius: 6,
+                        hoverRadius: 8
+                    }
+                }
+            }
+        });
+
+        // Add interactive hover effects
+        document.querySelectorAll('.magnetic-hover').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px) scale(1.02)';
+                this.style.boxShadow = '0 10px 30px rgba(37, 99, 235, 0.3)';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = '';
+            });
+        });
+
+        // Animate progress bars on load
+        window.addEventListener('load', function() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = bar.style.width;
+                }, index * 200);
+            });
+        });
+
+        // Add click animations
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>
